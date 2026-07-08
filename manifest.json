@@ -1,0 +1,18 @@
+{
+  "name": "Personal Mind Keep",
+  "short_name": "Mind Keep",
+  "description": "趣味嗜好や思考を記録し、Gemini相談用プロファイルを生成するメモアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#121214",
+  "theme_color": "#1e1e24",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/10433/10433048.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

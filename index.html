@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Personal Mind Keep</title>
+  
+  <!-- PWA meta tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#121214">
+  
+  <!-- Icon for Apple devices -->
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/10433/10433048.png">
+
+  <!-- Bootstrap Icons for premium native icon set -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header>
+      <div class="logo">
+        <i class="bi bi-brain-half"></i>
+        <span>Mind Keep</span>
+      </div>
+      <div id="storage-persistence-badge" class="persistence-badge unlocked">
+        <i class="bi bi-shield-slash"></i>
+        <span>一時的</span>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="app-main">
+      
+      <!-- 1. Notes List Tab -->
+      <section id="tab-notes" class="tab-content active">
+        <div class="notes-container">
+          
+          <!-- Pinned Notes Section -->
+          <div id="pinned-section" style="display: none;">
+            <h2 class="section-title"><i class="bi bi-pin-angle-fill"></i> ピン留め</h2>
+            <div id="pinned-notes-list" class="notes-grid"></div>
+            <div style="height: 20px;"></div>
+          </div>
+          
+          <!-- Active Notes Section -->
+          <div>
+            <h2 class="section-title"><i class="bi bi-journal-text"></i> すべてのメモ</h2>
+            <div id="all-notes-list" class="notes-grid"></div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="notes-empty-state" class="empty-state" style="display: none;">
+            <i class="bi bi-file-earmark-plus"></i>
+            <h3>メモがありません</h3>
+            <p>右下の「＋」ボタンから、あなたの趣味、思考、あるいは気になるリンクを登録してみましょう！</p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 2. Search & Tag Filter Tab -->
+      <section id="tab-search" class="tab-content">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" id="search-bar" class="search-input" placeholder="メモの内容やタグを検索...">
+        </div>
+
+        <!-- Tags Cloud -->
+        <div class="tags-cloud-section">
+          <h2 class="section-title"><i class="bi bi-tags"></i> タグで絞り込み</h2>
+          <div id="tags-cloud-container" class="tags-cloud">
+            <!-- Dynamic tags -->
+          </div>
+        </div>
+
+        <!-- Search Results -->
+        <div>
+          <h2 class="section-title"><i class="bi bi-filter-left"></i> 検索結果</h2>
+          <div id="search-results-list" class="notes-grid"></div>
+          <div id="search-empty-state" class="empty-state" style="display: none;">
+            <i class="bi bi-search-heart"></i>
+            <h3>一致するメモがありません</h3>
+            <p>キーワードやタグを変更して、もう一度検索してみてください。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Gemini Profile Generator Tab -->
+      <section id="tab-profile" class="tab-content">
+        <div class="profile-card">
+          <h2 class="settings-title"><i class="bi bi-magic"></i> 前提条件プロファイル</h2>
+          <p class="settings-description">
+            これまでのメモ全体をGeminiが分析し、相談時にインプットできるプロフィール（前提条件）を作成します。
+          </p>
+          <div class="profile-actions">
+            <button id="btn-generate-profile" class="btn-primary">
+              <i class="bi bi-arrow-repeat"></i> プロファイルを生成
+            </button>
+            <button id="btn-copy-profile" class="btn-secondary" disabled>
+              <i class="bi bi-clipboard"></i> コピー
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-result-wrapper">
+          <div id="profile-text-content">
+            <h3>プロファイルは未生成です</h3>
+            <p>「プロファイルを生成」ボタンを押すと、登録されたすべてのメモからAIがあなたの思考マップを要約・構造化します。<br>※Gemini APIキーを設定すると、より高度な自己分析プロファイルが生成されます。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Settings Tab -->
+      <section id="tab-settings" class="tab-content">
+        <!-- Gemini API Key Section -->
+        <div class="settings-section">
+          <h2 class="settings-title"><i class="bi bi-key-fill"></i> Gemini APIキーの設定</h2>
+          <p class="settings-description">
+            APIキーを設定すると、高精度の「自動タグ生成」と「前提条件プロファイル生成」が有効になります。キーはブラウザに安全にローカル保存されます。
+          </p>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <input type="password" id="input-api-key" class="input-text" placeholder="AIzaSy...">
+          </div>
+          <button id="btn-save-api-key" class="btn-primary" style="padding: 10px;">キーを保存</button>
+        </div>
+
+        <!-- Data Import/Export (Backup) Section -->
+        <div class="settings-section">
+          <h2 class="settings-title"><i class="bi bi-database-fill-down"></i> バックアップと復元</h2>
+          <p class="settings-description">
+            ブラウザのキャッシュ消去等に備え、データをファイルとして書き出すことができます。機種変更時のデータ移行も可能です。
+          </p>
+          <div class="profile-actions" style="margin-top: 10px;">
+            <button id="btn-export-db" class="btn-secondary">
+              <i class="bi bi-file-earmark-arrow-down"></i> エクスポート
+            </button>
+            <button id="btn-trigger-import" class="btn-secondary">
+              <i class="bi bi-file-earmark-arrow-up"></i> インポート
+            </button>
+            <input type="file" id="input-import-file" style="display: none;" accept=".json">
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-section" style="border-color: rgba(239, 68, 68, 0.2);">
+          <h2 class="settings-title" style="color: #ef4444;"><i class="bi bi-exclamation-triangle-fill"></i> 危険エリア</h2>
+          <p class="settings-description">
+            アプリの登録データ（メモ、設定、APIキー）をすべて消去して初期状態に戻します。この操作は取り消せません。
+          </p>
+          <button id="btn-reset-db" class="btn-danger">全データを完全に消去</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Action Button (FAB) to Add Notes -->
+    <button id="btn-fab" class="fab" aria-label="メモを追加">
+      <i class="bi bi-plus-lg"></i>
+    </button>
+
+    <!-- Bottom Sheet Modal for Note Entry -->
+    <div id="note-bottom-sheet-backdrop" class="bottom-sheet-backdrop"></div>
+    <div id="note-bottom-sheet" class="bottom-sheet">
+      <div class="bottom-sheet-drag-handle"></div>
+      <div class="bottom-sheet-header">
+        <h3 id="sheet-title" class="bottom-sheet-title">新規メモ</h3>
+        <button id="btn-close-sheet" class="close-btn"><i class="bi bi-x-lg"></i></button>
+      </div>
+      
+      <form id="note-form" onsubmit="return false;">
+        <input type="hidden" id="edit-note-id" value="">
+        
+        <div class="form-group">
+          <textarea id="input-note-content" class="note-textarea" placeholder="趣味趣向、思いついたアイデア、調べたいリンクなどを書き留めましょう..."></textarea>
+        </div>
+        
+        <div class="form-group input-tags-wrapper">
+          <label for="input-note-tags" style="font-size: 12px; color: var(--text-secondary); font-weight: 500;">
+            <i class="bi bi-tags-fill"></i> タグ (カンマ区切りで個別指定も可能、未入力時は自動生成)
+          </label>
+          <input type="text" id="input-note-tags" class="input-text" placeholder="例: 旅行, ガジェット (空白でAI/ローカル自動生成)">
+        </div>
+
+        <button type="submit" id="btn-save-note" class="btn-primary">
+          <i class="bi bi-check2-circle"></i> 保存する
+        </button>
+      </form>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="tab-notes">
+        <i class="bi bi-journal-text"></i>
+        <span>メモ</span>
+      </button>
+      <button class="nav-item" data-tab="tab-search">
+        <i class="bi bi-search"></i>
+        <span>検索</span>
+      </button>
+      <button class="nav-item" data-tab="tab-profile">
+        <i class="bi bi-magic"></i>
+        <span>プロファイル</span>
+      </button>
+      <button class="nav-item" data-tab="tab-settings">
+        <i class="bi bi-gear"></i>
+        <span>設定</span>
+      </button>
+    </nav>
+
+    <!-- Global Toast Container for Micro-feedback -->
+    <div id="toast-container" class="toast-container"></div>
+
+  </div>
+
+  <!-- App logic & Service worker registration -->
+  <script src="db.js"></script>
+  <script src="gemini.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
